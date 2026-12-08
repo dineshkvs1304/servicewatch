@@ -1,0 +1,83 @@
+{
+  "project": "ServiceWatch",
+  "environment": {
+    "generated_at": "2026-12-08T10:27:45.748551+00:00",
+    "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "python_version": "3.12.3",
+    "kernel": "6.6.87.2-microsoft-standard-WSL2",
+    "logical_cpu_count": 8,
+    "physical_cpu_count": 4,
+    "available_memory_gb": 7.64,
+    "environment": "Local Linux development environment",
+    "database": "Native PostgreSQL",
+    "containerized": false
+  },
+  "recovery": {
+    "completed_trials": 3,
+    "successful_trials": 3,
+    "success_rate_percent": 100.0,
+    "mean_detection_seconds": 18.666,
+    "mean_restoration_seconds": 19.025,
+    "mean_resolution_seconds": 49.606
+  },
+  "api": {
+    "total_requests": 2400,
+    "total_successful": 2400,
+    "total_failed": 0,
+    "error_rate_percent": 0.0,
+    "scenario_count": 24,
+    "best_public_health_scenario": {
+      "endpoint": "/health",
+      "requests": 100,
+      "concurrency": 5,
+      "successful": 100,
+      "failed": 0,
+      "error_rate_percent": 0.0,
+      "duration_seconds": 0.327,
+      "requests_per_second": 306.125,
+      "successful_requests_per_second": 306.125,
+      "mean_latency_ms": 15.554,
+      "p50_latency_ms": 15.023,
+      "p95_latency_ms": 24.86,
+      "p99_latency_ms": 30.677,
+      "max_latency_ms": 36.082,
+      "status_counts": {
+        "200": 100
+      }
+    },
+    "best_authenticated_scenario": {
+      "endpoint": "/api/v1/incidents?limit=20",
+      "requests": 100,
+      "concurrency": 10,
+      "successful": 100,
+      "failed": 0,
+      "error_rate_percent": 0.0,
+      "duration_seconds": 8.5,
+      "requests_per_second": 11.764,
+      "successful_requests_per_second": 11.764,
+      "mean_latency_ms": 832.37,
+      "p50_latency_ms": 833.59,
+      "p95_latency_ms": 996.297,
+      "p99_latency_ms": 1049.222,
+      "max_latency_ms": 1060.572,
+      "status_counts": {
+        "200": 100
+      }
+    }
+  },
+  "resources": {
+    "samples_collected": 60,
+    "mean_cpu_percent": 92.792,
+    "peak_cpu_percent": 765.7,
+    "mean_rss_memory_mb": 104.417,
+    "peak_rss_memory_mb": 104.477
+  },
+  "engineering": {
+    "tests_passed": 375,
+    "combined_coverage_percent": 88.22,
+    "branch_coverage_percent": 75.0,
+    "api_endpoints": 35,
+    "quality_checks_passed": 7,
+    "smoke_checks_passed": 10
+  }
+}

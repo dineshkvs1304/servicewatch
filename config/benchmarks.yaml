@@ -1,0 +1,25 @@
+api:
+  base_url: http://127.0.0.1:8000
+  warmup_requests: 10
+  requests_per_scenario: 100
+  concurrency_levels:
+    - 1
+    - 5
+    - 10
+    - 20
+  timeout_seconds: 30
+
+recovery:
+  service_name: Nginx
+  unit_name: nginx.service
+  trials: 3
+  polling_interval_seconds: 1
+  timeout_seconds: 180
+
+deployment:
+  health_url: http://127.0.0.1:8081/health.json
+  successful_version: "2.0.0"
+  unhealthy_version: "2.1.0"
+
+reports:
+  directory: reports/benchmarks

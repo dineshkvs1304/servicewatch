@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+          content="ServiceWatch infrastructure operations dashboard">
+    <title>ServiceWatch | Infrastructure Operations</title>
+    <link rel="stylesheet" href="/static/css/dashboard.css">
+    <script defer src="/static/vendor/chart.umd.js"></script>
+    <script defer src="/static/js/dashboard.js"></script>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="brand">
+        <div class="brand-icon">SW</div>
+        <div>
+            <strong>ServiceWatch</strong>
+            <span>Infrastructure Operations</span>
+        </div>
+    </div>
+
+    <div class="nav-label">WORKSPACE</div>
+
+    <nav class="navigation" aria-label="Dashboard navigation">
+        <button class="nav-item active" data-page="overview">
+            Overview
+        </button>
+        <button class="nav-item" data-page="services">
+            Services
+        </button>
+        <button class="nav-item" data-page="incidents">
+            Incidents
+        </button>
+        <button class="nav-item" data-page="recovery">
+            Recovery
+        </button>
+        <button class="nav-item" data-page="deployments">
+            Deployments
+        </button>
+        <button class="nav-item" data-page="timeline">
+            Audit Timeline
+        </button>
+    </nav>
+
+    <div class="sidebar-footer">
+        <a href="/docs" target="_blank" rel="noopener">
+            API Documentation
+        </a>
+        <span>ServiceWatch v0.1.0</span>
+        <span>Local infrastructure environment</span>
+    </div>
+</aside>
+
+<main class="main-content">
+
+    <header class="topbar">
+        <div>
+            <h1 id="page-title">Infrastructure Overview</h1>
+            <p id="page-description">
+                Monitor infrastructure health and operational activity.
+            </p>
+        </div>
+
+        <div class="topbar-actions">
+            <span id="connection-status" class="connection unknown"
+                  role="status">
+                Connecting
+            </span>
+            <button id="refresh-button" class="button">
+                Refresh
+            </button>
+        </div>
+    </header>
+
+    <div class="status-bar">
+        <span id="last-updated">Waiting for initial data</span>
+        <label class="refresh-control">
+            <input type="checkbox" id="auto-refresh" checked>
+            Auto-refresh every 15s
+        </label>
+    </div>
+
+    <div id="error-banner" class="error-banner"
+         role="alert" hidden></div>
+
+    <section id="page-overview" class="page active">
+
+        <div class="metric-grid">
+            <article class="metric-card">
+                <span>Monitored Services</span>
+                <strong id="metric-services">--</strong>
+                <small id="metric-hosts">Registered hosts: --</small>
+            </article>
+
+            <article class="metric-card">
+                <span>Healthy Services</span>
+                <strong id="metric-healthy" class="positive">--</strong>
+                <small>Latest recorded service states</small>
+            </article>
+
+            <article class="metric-card">
+                <span>Active Incidents</span>
+                <strong id="metric-incidents">--</strong>
+                <small>Open and recovering incidents</small>
+            </article>
+
+            <article class="metric-card">
+                <span>Recovery Attempts</span>
+                <strong id="metric-recovery">--</strong>
+                <small>Recorded recovery operations</small>
+            </article>
+
+            <article class="metric-card">
+                <span>Total Deployments</span>
+                <strong id="metric-deployments">--</strong>
+                <small>Versioned application releases</small>
+            </article>
+
+            <article class="metric-card">
+                <span>Health Observations</span>
+                <strong id="metric-checks">--</strong>
+                <small>Persisted health check records</small>
+            </article>
+        </div>
+
+        <article class="panel">
+            <div class="panel-header">
+                <div>
+                    <h2>Resource Utilization</h2>
+                    <p>Historical host resource measurements</p>
+                </div>
+
+                <div class="filters">
+                    <select id="host-select" aria-label="Select host">
+                        <option value="">No hosts loaded</option>
+                    </select>
+
+                    <select id="time-window" aria-label="Time window">
+                        <option value="1">Last hour</option>
+                        <option value="6">Last 6 hours</option>
+                        <option value="24" selected>Last 24 hours</option>
+                        <option value="168">Last 7 days</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="resource-summary">
+                <div>
+                    <span>CPU</span>
+                    <strong id="cpu-current">--</strong>
+                </div>
+                <div>
+                    <span>Memory</span>
+                    <strong id="memory-current">--</strong>
+                </div>
+                <div>
+                    <span>Disk</span>
+                    <strong id="disk-current">--</strong>
+                </div>
+                <div>
+                    <span>Load Average</span>
+                    <strong id="load-current">--</strong>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="resource-chart"
+                        aria-label="Historical resource utilization"
+                        role="img"></canvas>
+            </div>
+
+            <p id="chart-caption" class="muted">
+                Waiting for historical observations.
+            </p>
+        </article>
+
+        <div class="two-column">
+            <article class="panel">
+                <div class="panel-header">
+                    <h2>Service Health</h2>
+                    <button class="text-button" data-go="services">
+                        View all
+                    </button>
+                </div>
+                <div id="overview-services" class="service-list"></div>
+            </article>
+
+            <article class="panel">
+                <div class="panel-header">
+                    <h2>Active Application Release</h2>
+                </div>
+
+                <div class="release-summary">
+                    <span>Current version</span>
+                    <strong id="active-version">--</strong>
+                    <span id="active-release-health">Unknown</span>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Version</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="overview-deployments"></tbody>
+                    </table>
+                </div>
+            </article>
+        </div>
+
+        <article class="panel">
+            <div class="panel-header">
+                <h2>Recent Operational Activity</h2>
+                <button class="text-button" data-go="timeline">
+                    View timeline
+                </button>
+            </div>
+            <div id="overview-timeline" class="timeline"></div>
+        </article>
+    </section>
+
+    <section id="page-services" class="page">
+        <article class="panel">
+            <div class="panel-header">
+                <div>
+                    <h2>Registered Services</h2>
+                    <p>Health and sampled availability over 24 hours</p>
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Service</th>
+                            <th>Unit</th>
+                            <th>Port</th>
+                            <th>Status</th>
+                            <th>Availability</th>
+                            <th>Recovery Policy</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="services-table"></tbody>
+                </table>
+            </div>
+        </article>
+
+        <article id="service-details" class="panel" hidden>
+            <div class="panel-header">
+                <h2 id="service-details-title">Service Details</h2>
+                <button id="close-service-details" class="button">
+                    Close
+                </button>
+            </div>
+            <pre id="service-details-content"></pre>
+        </article>
+    </section>
+
+    <section id="page-incidents" class="page">
+        <article class="panel">
+            <div class="panel-header">
+                <div>
+                    <h2>Incident History</h2>
+                    <p>Detected infrastructure failures and resolutions</p>
+                </div>
+
+                <select id="incident-filter" aria-label="Incident status">
+                    <option value="">All incidents</option>
+                    <option value="open">Open</option>
+                    <option value="acknowledged">Acknowledged</option>
+                    <option value="recovering">Recovering</option>
+                    <option value="resolved">Resolved</option>
+                </select>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Incident</th>
+                            <th>Severity</th>
+                            <th>Status</th>
+                            <th>Failures</th>
+                            <th>Detected</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="incidents-table"></tbody>
+                </table>
+            </div>
+        </article>
+    </section>
+
+    <section id="page-recovery" class="page">
+        <div class="metric-grid">
+            <article class="metric-card">
+                <span>Total Attempts</span>
+                <strong id="recovery-total">--</strong>
+            </article>
+            <article class="metric-card">
+                <span>Successful</span>
+                <strong id="recovery-success" class="positive">--</strong>
+            </article>
+            <article class="metric-card">
+                <span>Failed</span>
+                <strong id="recovery-failed">--</strong>
+            </article>
+            <article class="metric-card">
+                <span>Success Rate</span>
+                <strong id="recovery-rate">--</strong>
+            </article>
+        </div>
+
+        <article class="panel">
+            <div class="panel-header">
+                <h2>Recovery Attempt History</h2>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Incident</th>
+                            <th>Attempt</th>
+                            <th>Action</th>
+                            <th>Status</th>
+                            <th>Exit Code</th>
+                            <th>Started</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recovery-table"></tbody>
+                </table>
+            </div>
+        </article>
+    </section>
+
+    <section id="page-deployments" class="page">
+        <div class="metric-grid">
+            <article class="metric-card">
+                <span>Total Deployments</span>
+                <strong id="deployment-total">--</strong>
+            </article>
+            <article class="metric-card">
+                <span>Successful</span>
+                <strong id="deployment-success" class="positive">--</strong>
+            </article>
+            <article class="metric-card">
+                <span>Rolled Back</span>
+                <strong id="deployment-rollback">--</strong>
+            </article>
+            <article class="metric-card">
+                <span>Success Rate</span>
+                <strong id="deployment-rate">--</strong>
+            </article>
+        </div>
+
+        <article class="panel">
+            <div class="panel-header">
+                <h2>Deployment History</h2>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Version</th>
+                            <th>Previous Version</th>
+                            <th>Status</th>
+                            <th>Started</th>
+                            <th>Result</th>
+                        </tr>
+                    </thead>
+                    <tbody id="deployments-table"></tbody>
+                </table>
+            </div>
+        </article>
+    </section>
+
+    <section id="page-timeline" class="page">
+        <article class="panel">
+            <div class="panel-header">
+                <div>
+                    <h2>Operational Audit Timeline</h2>
+                    <p>Persisted infrastructure lifecycle events</p>
+                </div>
+
+                <div class="filters">
+                    <select id="timeline-resource"
+                            aria-label="Resource type">
+                        <option value="">All resources</option>
+                        <option value="incident">Incidents</option>
+                        <option value="deployment">Deployments</option>
+                    </select>
+
+                    <select id="timeline-outcome" aria-label="Outcome">
+                        <option value="">All outcomes</option>
+                        <option value="success">Success</option>
+                        <option value="failure">Failure</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="timeline-events" class="timeline"></div>
+
+            <div class="pagination">
+                <button id="timeline-previous" class="button">
+                    Previous
+                </button>
+                <span id="timeline-page-info">--</span>
+                <button id="timeline-next" class="button">
+                    Next
+                </button>
+            </div>
+        </article>
+    </section>
+
+    <footer class="main-footer">
+        ServiceWatch Infrastructure Monitoring and Recovery
+    </footer>
+</main>
+
+</body>
+</html>
