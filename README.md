@@ -1,5 +1,7 @@
 # ServiceWatch
 
+[![ServiceWatch CI](https://github.com/dineshkvs1304/servicewatch/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/dineshkvs1304/servicewatch/actions/workflows/ci.yml)
+
 ### Linux Infrastructure Monitoring and Automated Recovery
 
 ServiceWatch is an infrastructure monitoring and operations
