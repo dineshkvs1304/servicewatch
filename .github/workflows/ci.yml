@@ -70,7 +70,7 @@ jobs:
 
       - name: Upload security reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: security-reports
           path: reports/security/
@@ -177,7 +177,7 @@ jobs:
 
       - name: Upload test and coverage reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: integration-reports
           path: |
@@ -219,7 +219,7 @@ jobs:
           sha256sum -c servicewatch-0.1.0.tar.gz.sha256
 
       - name: Upload verified release
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: servicewatch-release
           path: |
